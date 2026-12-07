@@ -31,6 +31,7 @@ echo   %C_DEV%I%C_RESET% : Show Device Info (Battery, IP, Storage)
 echo   %C_DEV%U%C_RESET% : Uninstall an App
 echo   %C_DEV%C%C_RESET% : Clear App Data / Cache
 echo   %C_DEV%W%C_RESET% : Enable Wireless ADB (Port 5555)
+echo   %C_DEV%B%C_RESET% : Backup All Partitions (MediaTek)
 echo   %C_DEV%R%C_RESET% : Reboot Device
 echo %C_SYS%==================================================%C_RESET%
 echo.
@@ -45,6 +46,7 @@ if /i "!CMD!"=="I" goto SHOW_INFO
 if /i "!CMD!"=="U" goto UNINSTALL_APP
 if /i "!CMD!"=="C" goto CLEAR_DATA
 if /i "!CMD!"=="W" goto WIRELESS_ADB
+if /i "!CMD!"=="B" goto BACKUP_PARTITIONS
 if /i "!CMD!"=="R" goto REBOOT_DEVICE
 
 if not "!CMD!"=="" echo %C_ERR%Unknown command.%C_RESET%
@@ -137,5 +139,12 @@ echo.
 call :CHECK_DEVICE || goto INPUT_LOOP
 echo %C_SYS%[INFO] Rebooting connected device...%C_RESET%
 "%ADB_CMD%" reboot
+echo.
+goto INPUT_LOOP
+
+:BACKUP_PARTITIONS
+echo.
+call :CHECK_DEVICE || goto INPUT_LOOP
+powershell -NoProfile -ExecutionPolicy Bypass -File "%DATA_DIR%backup_partitions.ps1" -AdbPath "%ADB_CMD%" -RootDir "%ROOT_DIR%"
 echo.
 goto INPUT_LOOP
